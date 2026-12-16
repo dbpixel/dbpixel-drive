@@ -95,7 +95,11 @@ bool PropagateLocalRemove::removeRecursively(const QString &absolute)
 
 void PropagateLocalRemove::start()
 {
-    _moveToTrash = propagator()->syncOptions()._moveFilesToTrash;
+    // A Lixeira é para o que foi apagado na nuvem. Desmarcar uma pasta na sincronização
+    // seletiva não apaga nada lá: a cópia deste PC sai de vez. Pela Lixeira, a pasta maior
+    // que ela dava erro e não saía, e as menores enchiam a Lixeira e faziam o Windows
+    // descartar o que o usuário tinha nela.
+    _moveToTrash = propagator()->syncOptions()._moveFilesToTrash && !_item->_isSelectiveSync;
 
     if (propagator()->_abortRequested)
         return;

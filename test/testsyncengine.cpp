@@ -276,6 +276,49 @@ private Q_SLOTS:
     }
 
     /**
+     * Pasta desmarcada na sincronização seletiva: a cópia local sai mesmo com a opção da
+     * Lixeira ligada, continua no servidor e volta quando é marcada de novo, também quando
+     * a pasta-mãe não mudou no servidor (é o que o diálogo agenda ao marcar de novo).
+     */
+    void testSelectiveSyncNestedFolderRoundTrip()
+    {
+        QFETCH_GLOBAL(Vfs::Mode, vfsMode);
+        QFETCH_GLOBAL(bool, filesAreDehydrated);
+
+        if (vfsMode != Vfs::Off) {
+            QSKIP("selective sync is only used without virtual files");
+        }
+
+        FakeFolder fakeFolder(FileInfo::A12_B12_C12_S12(), vfsMode, filesAreDehydrated);
+        fakeFolder.remoteModifier().mkdir(QStringLiteral("A/sub"));
+        fakeFolder.remoteModifier().insert(QStringLiteral("A/sub/s1"));
+        QVERIFY(fakeFolder.applyLocalModificationsAndSync());
+        QCOMPARE(fakeFolder.currentLocalState(), fakeFolder.currentRemoteState());
+
+        auto options = fakeFolder.syncEngine().syncOptions();
+        options._moveFilesToTrash = true;
+        fakeFolder.syncEngine().setSyncOptions(options);
+        auto *journal = fakeFolder.syncEngine().journal();
+
+        // desmarcar: sai do PC e continua no servidor
+        journal->setSelectiveSyncList(SyncJournalDb::SelectiveSyncBlackList, {QStringLiteral("A/sub/")});
+        QVERIFY(fakeFolder.applyLocalModificationsAndSync());
+        QVERIFY(!fakeFolder.currentLocalState().find(QStringLiteral("A/sub")));
+        QVERIFY(fakeFolder.currentRemoteState().find(QStringLiteral("A/sub/s1")));
+
+        // marcar de novo sem redescobrir o caminho: A não mudou no servidor, o conteúdo dela
+        // vem do banco local, onde A/sub já não existe, e a pasta não volta
+        journal->setSelectiveSyncList(SyncJournalDb::SelectiveSyncBlackList, {});
+        QVERIFY(fakeFolder.applyLocalModificationsAndSync());
+        QVERIFY(!fakeFolder.currentLocalState().find(QStringLiteral("A/sub")));
+
+        // com a redescoberta que o diálogo agenda, ela volta
+        journal->schedulePathForRemoteDiscovery(QStringLiteral("A/sub/"));
+        QVERIFY(fakeFolder.applyLocalModificationsAndSync());
+        QCOMPARE(fakeFolder.currentLocalState(), fakeFolder.currentRemoteState());
+    }
+
+    /**
      * Verify that an incompletely propagated directory doesn't have the server's
      * etag stored in the database yet.
      */

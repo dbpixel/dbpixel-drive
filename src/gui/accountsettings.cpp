@@ -287,7 +287,18 @@ void AccountSettings::showSelectiveSyncDialog(Folder *folder)
     auto *modalWidget = new AccountModalWidget(QStringLiteral("Escolher as pastas que vêm para este PC"), selectiveSync, this);
     modalWidget->setStandardButtons(QDialogButtonBox::Cancel | QDialogButtonBox::Ok);
     connect(modalWidget, &AccountModalWidget::accepted, this, [selectiveSync, folder, this] {
-        folder->journalDb()->setSelectiveSyncList(SyncJournalDb::SelectiveSyncBlackList, selectiveSync->createBlackList());
+        bool ok = false;
+        const auto oldBlackList = folder->journalDb()->getSelectiveSyncList(SyncJournalDb::SelectiveSyncBlackList, &ok);
+        const auto newBlackList = selectiveSync->createBlackList();
+        folder->journalDb()->setSelectiveSyncList(SyncJournalDb::SelectiveSyncBlackList, newBlackList);
+        // Pasta marcada de novo: se a pasta-mãe não mudou no servidor, a sincronização lê o
+        // conteúdo dela do banco local, onde a pasta desmarcada já não existe, e ela não volta.
+        // Força a consulta ao servidor no caminho de cada pasta que mudou (como o cmd.cpp faz).
+        if (ok) {
+            for (const auto &path : (oldBlackList - newBlackList) + (newBlackList - oldBlackList)) {
+                folder->journalDb()->schedulePathForRemoteDiscovery(path);
+            }
+        }
         doForceSyncCurrentFolder(folder);
     });
     addModalWidget(modalWidget);
