@@ -85,3 +85,288 @@ body, input, textarea, select, button, .button { font-family: "Nunito Sans", "Se
 
 /* cabeçalho da interface clássica: logo do Drive (quadrado + nome) sem esticar */
 #header .logo-icon { background-size: contain !important; background-position: left center; width: 86px; }
+
+/* =====================================================================================
+   Drive (DBPixel): área logada da interface clássica, versão 3 (a fluida da v2 com o menu lateral navy).
+   Coluna navy com o logo e a navegação em pílulas (ativo com o indicador laranja da DBPixel), cabeçalho claro
+   e o conteúdo numa folha branca de canto arredondado; busca sempre visível,
+   ações da linha só ao passar o mouse, menus e painel lateral com entrada animada.
+   Este arquivo fica em themes/, fora da verificação de integridade do núcleo.
+   ===================================================================================== */
+@font-face { font-family: "Montserrat"; font-weight: 700; font-display: swap; src: url("../fonts/Montserrat-700.woff") format("woff"); }
+
+:root {
+  --dp-moldura: #F1F4F8; --dp-folha: #FFFFFF; --dp-navy: #041F46; --dp-laranja: #FD5F0F;
+  --dp-drive: #6F8BB8; --dp-acao: #47689A; --dp-acao-2: #3F5F8F; --dp-ativo: #E1E9F5; --dp-selecao: #E9F0FA;
+  --dp-tinta: #0A1222; --dp-texto: #263040; --dp-mudo: #5E6573; --dp-fraco: #8A93A3;
+  --dp-linha: #E3E8EF; --dp-linha-2: #EDF1F6; --dp-hover: #F4F7FB; --dp-hover-moldura: rgba(4, 31, 70, .055); --dp-borda-campo: #D0D5DD;
+  --dp-sombra-menu: 0 2px 6px rgba(4, 31, 70, .08), 0 16px 40px rgba(4, 31, 70, .14);
+  --dp-curva: cubic-bezier(.2, .8, .2, 1);
+  /* ícones pretos tingidos: cinza do texto secundário e azul de ação do Drive */
+  --dp-ico-mudo: brightness(0) saturate(100%) invert(40%) sepia(3%) saturate(1815%) hue-rotate(181deg) brightness(97%) contrast(95%);
+  --dp-ico-acao: brightness(0) saturate(100%) invert(40%) sepia(12%) saturate(1727%) hue-rotate(177deg) brightness(96%) contrast(96%);
+}
+
+@keyframes dp-surge { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes dp-desliza { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+/* ---------- moldura: cabeçalho e navegação no mesmo tom ---------- */
+#body-user, #body-settings { background-color: var(--dp-moldura); }
+#body-user #header, #body-settings #header { background: linear-gradient(90deg, var(--dp-navy) 250px, var(--dp-moldura) 250px); box-shadow: none; }
+#body-user #owncloud, #body-settings #owncloud { left: 0; transform: none; width: 250px; padding: 0 0 0 22px; display: flex; align-items: center; opacity: 1; }
+#body-user #header .logo-icon, #body-settings #header .logo-icon {
+  background-image: url("../img/logo-header.svg") !important; background-size: auto 26px !important; background-position: left center;
+  width: 88px; height: 26px; padding: 0; font-size: 0; color: transparent; }
+#body-user #owncloud:focus-visible, #body-settings #owncloud:focus-visible { outline: 2px solid #9DB6DC; outline-offset: -6px; border-radius: 8px; }
+
+#body-user #header .header-appname-container, #body-settings #header .header-appname-container { left: 262px; opacity: 1; padding: 0 8px; border-radius: 8px;
+  height: 36px; top: 4px; transition: background-color .15s var(--dp-curva); }
+#body-user #header .header-appname-container:hover, #body-settings #header .header-appname-container:hover { background-color: var(--dp-hover-moldura); }
+#body-user #header .header-appname-container .header-appname, #body-settings #header .header-appname-container .header-appname {
+  color: var(--dp-tinta); font: 600 15px/36px "Montserrat", sans-serif; }
+#body-user #header .burger, #body-settings #header .burger { border-color: var(--dp-mudo); margin-right: 12px; }
+#body-user #header .burger:before, #body-settings #header .burger:before { background-color: var(--dp-mudo); }
+
+/* busca sempre visível, centrada sobre a folha */
+#body-user #header form.searchbox { position: absolute; top: 0; left: calc(50% + 125px); transform: translateX(-50%); width: min(560px, 40vw); height: 45px;
+  display: flex; align-items: center; margin: 0; }
+#body-user .searchbox input[type="search"], #body-user .searchbox input[type="search"]:focus, #body-user .searchbox input[type="search"]:valid {
+  box-sizing: border-box; width: 100%; max-width: none; height: 34px; margin: 0; padding: 0 14px 0 40px; border: 1px solid transparent; border-radius: 10px;
+  background: #FFFFFF url("/core/img/actions/search.svg") no-repeat 14px center; background-size: 15px; color: var(--dp-tinta); cursor: text;
+  font: 400 14px "Nunito Sans", sans-serif; opacity: 1; box-shadow: 0 1px 2px rgba(4, 31, 70, .06); transition: border-color .15s, box-shadow .15s; }
+#body-user .searchbox input[type="search"]:hover { border-color: var(--dp-linha); }
+#body-user .searchbox input[type="search"]:focus { border-color: var(--dp-acao); box-shadow: 0 0 0 3px rgba(71, 104, 154, .16); outline: none; }
+#body-user #header form.searchbox::after { content: "Pesquisar nesta pasta"; position: absolute; left: 41px; top: 50%; transform: translateY(-50%);
+  color: var(--dp-fraco); font: 400 14px "Nunito Sans", sans-serif; pointer-events: none; }
+#body-user #header form.searchbox:focus-within::after, #body-user #header form.searchbox:has(input:valid)::after { display: none; }
+
+/* conta: foto, nome e seta */
+#body-user #header #expand, #body-settings #header #expand { display: flex; align-items: center; height: 36px; margin: 4px 10px 0 0; padding: 0 30px 0 6px;
+  box-sizing: border-box; border-radius: 10px; color: var(--dp-tinta); transition: background-color .15s var(--dp-curva); }
+#body-user #header #expand:hover, #body-settings #header #expand:hover { background-color: var(--dp-hover-moldura); }
+#body-user #header .avatardiv, #body-settings #header .avatardiv { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; margin-right: 9px; }
+#body-user #header .avatardiv img, #body-settings #header .avatardiv img { width: 28px; height: 28px; }
+#body-user #header .avatardiv.avatardiv-shown + #expandDisplayName, #body-settings #header .avatardiv.avatardiv-shown + #expandDisplayName,
+#body-user #expandDisplayName, #body-settings #expandDisplayName { display: inline; font: 600 13.5px "Nunito Sans", sans-serif; color: var(--dp-tinta); }
+#body-user #expand:after, #body-settings #expand:after { top: 16px; right: 12px; border-color: var(--dp-mudo) transparent transparent transparent; }
+#body-user #header .notifications-button img, #body-settings #header .notifications-button img { filter: var(--dp-ico-mudo); }
+
+/* menus suspensos: cartões brancos com entrada animada */
+#body-user #expanddiv, #body-settings #expanddiv { top: 46px; right: 10px; min-width: 230px; padding: 6px; background-color: #FFFFFF;
+  border: 1px solid var(--dp-linha); border-radius: 12px; box-shadow: var(--dp-sombra-menu); transform-origin: top right; animation: dp-surge .16s var(--dp-curva); }
+#body-user #expanddiv:after, #body-settings #expanddiv:after, #body-user #navigation:after, #body-settings #navigation:after { display: none; }
+#body-user #expanddiv a, #body-settings #expanddiv a { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border-radius: 8px;
+  color: var(--dp-texto); opacity: 1; font: 600 14px "Nunito Sans", sans-serif; transition: background-color .12s; }
+#body-user #expanddiv a *, #body-settings #expanddiv a * { font-family: "Nunito Sans", sans-serif; }
+#body-user #expanddiv a img, #body-settings #expanddiv a img { margin: 0; filter: var(--dp-ico-mudo); }
+#body-user #expanddiv a:hover, #body-user #expanddiv a:focus, #body-settings #expanddiv a:hover, #body-settings #expanddiv a:focus { background: var(--dp-hover); color: var(--dp-tinta); border-radius: 8px; }
+#body-user #expanddiv li:last-child, #body-settings #expanddiv li:last-child { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--dp-linha-2); }
+
+#body-user #navigation, #body-settings #navigation { top: 46px; left: 258px; padding: 8px; background-color: #FFFFFF; border: 1px solid var(--dp-linha);
+  border-radius: 14px; box-shadow: var(--dp-sombra-menu); transform-origin: top left; animation: dp-surge .16s var(--dp-curva); }
+#body-user #navigation a, #body-settings #navigation a { border-radius: 10px; transition: background-color .12s; }
+#body-user #navigation a span, #body-settings #navigation a span { color: var(--dp-texto); opacity: 1; font: 600 12px "Nunito Sans", sans-serif; }
+#body-user #navigation a img, #body-settings #navigation a img { filter: var(--dp-ico-mudo); opacity: 1; }
+#body-user #navigation a:hover, #body-user #navigation a:focus, #body-user #navigation a.active,
+#body-settings #navigation a:hover, #body-settings #navigation a:focus, #body-settings #navigation a.active { background-color: var(--dp-hover); }
+#body-user #navigation a.active span, #body-settings #navigation a.active span { color: var(--dp-acao); }
+#body-user #navigation a.active img, #body-settings #navigation a.active img { filter: var(--dp-ico-acao); }
+/* "New Design" aponta para /web/, que não está publicado neste servidor (dá 404) */
+#navigation li[data-id="web"] { display: none; }
+
+/* ---------- navegação lateral navy, em pílulas ---------- */
+#body-user #app-navigation, #body-settings #app-navigation { background-color: var(--dp-navy); border-right: 0; }
+#body-user #app-navigation > ul, #body-settings #app-navigation > ul { padding-top: 6px; }
+#body-user #app-navigation li, #body-settings #app-navigation li { background-color: transparent; }
+#body-user #app-navigation li > a, #body-settings #app-navigation li > a {
+  position: relative; width: auto; margin: 1px 10px; min-height: 38px; padding: 0 12px 0 14px; border-radius: 10px;
+  color: rgba(255, 255, 255, .78); opacity: 1; font: 600 14px/38px "Nunito Sans", sans-serif; transition: background-color .15s var(--dp-curva), color .15s; }
+#body-user #app-navigation .with-icon li > a, #body-settings #app-navigation .with-icon li > a { padding-left: 42px; }
+/* ícones: o original (escuro) sai de cena e um ::before repinta a mesma imagem em branco */
+/* apps de terceiros (ex.: ONLYOFFICE) põem o ícone em style="background-image: …", sem classe icon-* */
+#body-user #app-navigation li > a[class*="icon-"], #body-settings #app-navigation li > a[class*="icon-"],
+#body-user #app-navigation li > a[style*="background-image"], #body-settings #app-navigation li > a[style*="background-image"] { background-position: -9999px center !important; }
+#body-user #app-navigation li > a[class*="icon-"]::before, #body-settings #app-navigation li > a[class*="icon-"]::before,
+#body-user #app-navigation li > a[style*="background-image"]::before, #body-settings #app-navigation li > a[style*="background-image"]::before {
+  content: ""; position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  background-image: inherit; background-repeat: no-repeat; background-position: center; background-size: 16px 16px; filter: brightness(0) invert(1); opacity: .72;
+  transition: opacity .15s; }
+#body-user #app-navigation li:hover > a, #body-user #app-navigation li > a:focus, #body-settings #app-navigation li:hover > a, #body-settings #app-navigation li > a:focus {
+  background-color: rgba(255, 255, 255, .07); color: #FFFFFF; }
+#body-user #app-navigation li:hover > a::before, #body-settings #app-navigation li:hover > a::before { opacity: 1; }
+#body-user #app-navigation .active, #body-settings #app-navigation .active { background-color: transparent; }
+#body-user #app-navigation li.active > a, #body-settings #app-navigation li.active > a { background-color: rgba(255, 255, 255, .12); color: #FFFFFF; font-weight: 700; }
+#body-user #app-navigation li.active > a::after, #body-settings #app-navigation li.active > a::after {
+  content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 18px; margin-top: -9px; border-radius: 3px; background-color: var(--dp-laranja); }
+#body-user #app-navigation li.active > a::before, #body-settings #app-navigation li.active > a::before { opacity: 1; }
+#body-user #app-navigation li.divider, #body-settings #app-navigation li.divider { min-height: 0; margin: 0; padding: 18px 24px 6px; line-height: 1; border: 0; background: transparent;
+  color: rgba(255, 255, 255, .45); font: 700 11px "Nunito Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+#body-user #app-navigation li.divider:first-child, #body-settings #app-navigation li.divider:first-child { padding-top: 8px; }
+#body-user #app-navigation .collapsible > .collapse, #body-settings #app-navigation .collapsible > .collapse { filter: invert(1); }
+#body-user #app-navigation .app-navigation-separator { border-bottom-color: rgba(255, 255, 255, .1); }
+
+/* rodapé da navegação: "Arquivos apagados" fixo e Configurações do app */
+#body-user #app-navigation .nav-trashbin { background-color: var(--dp-navy); border-right: 0; border-top: 1px solid rgba(255, 255, 255, .08); padding: 4px 0; }
+#body-user #app-settings-header { background-color: var(--dp-navy); border-right: 0; padding: 0 0 6px; }
+/* o botão inteiro vira branco pelo filtro; o fundo do hover é preto translúcido, que o filtro transforma em branco translúcido */
+#body-user #app-settings-header .settings-button { width: calc(100% - 20px); text-align: left; margin: 0 10px; padding-left: 42px; border-radius: 10px;
+  background-color: transparent; background-position: 14px center; color: #000000; filter: brightness(0) invert(1); opacity: .78;
+  font: 600 14px "Nunito Sans", sans-serif; transition: background-color .15s var(--dp-curva), opacity .15s; }
+#body-user #app-settings-header .settings-button:hover, #body-user #app-settings-header .settings-button:focus { background-color: rgba(0, 0, 0, .08); opacity: 1; }
+#body-user #app-settings-content { margin: 0 10px 6px; padding: 14px; background-color: #FFFFFF; border: 0; border-radius: 12px; color: var(--dp-texto);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+#body-user #app-settings-content em { color: var(--dp-mudo); font-size: 12.5px; }
+#body-user #app-settings-content a { color: var(--dp-acao); }
+#body-user #app-settings-content input[type="text"] { box-sizing: border-box; width: 100%; margin: 6px 0; border: 1px solid var(--dp-borda-campo); border-radius: 8px; }
+
+/* ---------- a folha: conteúdo em branco com canto arredondado ---------- */
+#body-user #app-content, #body-settings #app-content { background-color: var(--dp-folha); border-top-left-radius: 16px;
+  box-shadow: inset 1px 1px 0 var(--dp-linha); scrollbar-width: thin; scrollbar-color: #C9D2DE transparent; }
+#body-user #app-content::-webkit-scrollbar, #body-settings #app-content::-webkit-scrollbar { width: 12px; }
+#body-user #app-content::-webkit-scrollbar-thumb, #body-settings #app-content::-webkit-scrollbar-thumb { background: #C9D2DE; border-radius: 12px; border: 3px solid #FFFFFF; }
+#body-user #app-content::-webkit-scrollbar-thumb:hover, #body-settings #app-content::-webkit-scrollbar-thumb:hover { background: #A9B5C6; }
+
+/* barra de controles: a pasta atual vira o título da página */
+#body-user #controls { height: 60px; padding: 0 16px 0 14px; background-color: rgba(255, 255, 255, .96); border-bottom: 0; border-top-left-radius: 16px;
+  box-shadow: inset 1px 1px 0 var(--dp-linha); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+#body-user #filestable.has-controls { top: 60px; }
+#body-user div.crumb { height: 60px; display: flex; align-items: center; background-image: url("../img/seta.svg"); background-size: 7px 12px; background-position: right 4px center; }
+#body-user div.crumb a, #body-user div.crumb span { display: flex; align-items: center; padding: 6px 22px 6px 8px; border-radius: 8px; color: var(--dp-mudo);
+  font: 600 15px/24px "Nunito Sans", sans-serif; transition: background-color .12s, color .12s; }
+#body-user div.crumb:not(.last) a:hover { color: var(--dp-tinta); }
+#body-user div.crumb.last { background-image: none; }
+#body-user div.crumb.last a, #body-user div.crumb.last span { padding-right: 8px; color: var(--dp-tinta); font: 600 20px/28px "Montserrat", sans-serif; letter-spacing: -.01em; }
+#body-user div.crumb:hover, #body-user div.crumb:focus { opacity: 1; }
+#body-user div.crumb .img { background-image: none !important; padding-left: 0; }
+
+/* "+ Novo" */
+#body-user #controls .actions.creatable { display: flex; align-items: center; height: 60px; }
+#body-user #controls .actions.creatable .button.new { display: inline-flex; align-items: center; gap: 6px; height: 36px; margin: 0 0 0 12px; padding: 0 16px 0 12px;
+  background-color: var(--dp-acao); border: 0; border-radius: 10px; color: #FFFFFF; font: 600 14px "Montserrat", sans-serif;
+  box-shadow: 0 1px 2px rgba(4, 31, 70, .16), 0 4px 12px rgba(71, 104, 154, .22); transition: background-color .15s, transform .15s var(--dp-curva), box-shadow .15s; }
+#body-user #controls .actions.creatable .button.new:hover, #body-user #controls .actions.creatable .button.new:focus {
+  background-color: var(--dp-acao-2); transform: translateY(-1px); box-shadow: 0 2px 4px rgba(4, 31, 70, .16), 0 8px 18px rgba(71, 104, 154, .26); }
+#body-user #controls .button.new .icon-add { filter: brightness(0) invert(1); opacity: 1; width: 16px; height: 16px; background-size: 16px; }
+#body-user #controls .button.new .hidden-visually { position: static; left: auto; top: auto; width: auto; height: auto; overflow: visible; }
+
+/* lista de arquivos */
+#body-user #filestable thead th { background-color: #FFFFFF; border-bottom: 1px solid var(--dp-linha); }
+#body-user #filestable thead th .columntitle, #body-user #filestable thead th .columntitle span { color: var(--dp-mudo); opacity: 1; }
+#body-user #filestable thead th .columntitle > span:first-child, #body-user #filestable #selectedActionsList a span:not(.icon) { font: 600 13px/20px "Nunito Sans", sans-serif; }
+#body-user #filestable thead th .columntitle:hover > span:first-child { color: var(--dp-tinta); }
+#body-user #filestable tbody tr { height: 52px; transition: background-color .12s ease; }
+#body-user #filestable tbody tr td { border-bottom: 1px solid var(--dp-linha-2); }
+#body-user #filestable tbody tr:hover, #body-user #filestable tbody tr:focus, #body-user #filestable tbody tr:active, #body-user table tr.mouseOver td { background-color: var(--dp-hover); }
+#body-user #filestable tbody tr.selected, #body-user #filestable tbody tr.highlighted, #body-user #filestable tbody tr.searchresult { background-color: var(--dp-selecao); }
+#body-user #fileList td.filename .nametext, #body-user #fileList td.filename .nametext .innernametext { color: var(--dp-tinta); font-weight: 400; font-size: 14.5px; }
+#body-user #fileList td.filename .nametext .extension { color: var(--dp-fraco); }
+#body-user #fileList td.filesize, #body-user #fileList td.date .modified { color: var(--dp-mudo) !important; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+#body-user #filestable tfoot .summary td, #body-user #filestable tfoot .summary span { color: var(--dp-fraco); }
+#body-user #emptycontent h2, #body-user .emptycontent h2 { color: var(--dp-tinta); font: 600 18px "Montserrat", sans-serif; }
+/* ações (compartilhar, "...") aparecem ao passar o mouse; o "Compartilhado" continua visível */
+@media (hover: hover) {
+  #body-user #fileList tr .fileactions a.action:not(.shared-style) { opacity: 0 !important; transition: opacity .15s ease; }
+  #body-user #fileList tr:hover .fileactions a.action:not(.shared-style), #body-user #fileList tr:focus-within .fileactions a.action:not(.shared-style),
+  #body-user #fileList tr.selected .fileactions a.action:not(.shared-style) { opacity: .7 !important; }
+  #body-user #fileList tr .fileactions a.action:not(.shared-style):hover { opacity: 1 !important; }
+}
+#body-user #fileList a.action.action-share.shared-style, #body-user #fileList a.action.action-share.shared-style span { color: var(--dp-acao); opacity: 1; }
+
+/* pastas no azul do Drive com os cantos chanfrados do símbolo */
+.thumbnail[style*="/filetypes/folder.svg"] { background-image: url("../img/filetypes/folder.svg") !important; }
+.thumbnail[style*="/filetypes/folder-shared.svg"] { background-image: url("../img/filetypes/folder-shared.svg") !important; }
+.thumbnail[style*="/filetypes/folder-public.svg"] { background-image: url("../img/filetypes/folder-public.svg") !important; }
+.thumbnail[style*="/filetypes/folder-external.svg"] { background-image: url("../img/filetypes/folder-external.svg") !important; }
+
+/* ---------- painel de detalhes: entra deslizando ---------- */
+#body-user #app-sidebar { border-left: 0; border-top-left-radius: 16px; box-shadow: -1px 0 0 var(--dp-linha), -16px 0 40px rgba(4, 31, 70, .1); animation: dp-desliza .22s var(--dp-curva); }
+#body-user #app-sidebar .fileName h3 { color: var(--dp-tinta); font: 600 17px/1.3 "Montserrat", sans-serif; }
+#body-user #app-sidebar .file-details, #body-user #app-sidebar .file-details span { color: var(--dp-mudo); }
+#body-user #app-sidebar .tabHeaders { margin: 14px 16px 12px; border-bottom: 1px solid var(--dp-linha); }
+#body-user #app-sidebar .tabHeader { border-bottom: 2px solid transparent; margin-bottom: -1px; opacity: 1; transition: border-color .15s; }
+#body-user #app-sidebar .tabHeader a { padding: 9px 4px; color: var(--dp-mudo); font: 600 13.5px "Nunito Sans", sans-serif; }
+#body-user #app-sidebar .tabHeader:hover { border-bottom-color: var(--dp-linha); }
+#body-user #app-sidebar .tabHeader.selected { border-bottom-color: var(--dp-acao); }
+#body-user #app-sidebar .tabHeader.selected a { color: var(--dp-tinta); font-weight: 700; }
+#body-user #app-sidebar .subTabHeaders { display: inline-flex; gap: 2px; margin: 0 0 12px; padding: 3px; background-color: var(--dp-moldura); border-radius: 10px; }
+#body-user #app-sidebar .subTabHeader { padding: 6px 12px; border: 0; border-radius: 8px; background-color: transparent; color: var(--dp-mudo);
+  font: 600 13px "Nunito Sans", sans-serif; cursor: pointer; opacity: 1; transition: background-color .15s, color .15s; }
+#body-user #app-sidebar .subTabHeader.selected { background-color: #FFFFFF; color: var(--dp-tinta); box-shadow: 0 1px 2px rgba(4, 31, 70, .14); }
+#body-user #app-sidebar input[type="text"], #body-user #app-sidebar input[type="password"], #body-user #app-sidebar input[type="email"] {
+  box-sizing: border-box; min-height: 36px; border: 1px solid var(--dp-borda-campo); border-radius: 10px; color: var(--dp-tinta); }
+#body-user #app-sidebar input[type="text"]:focus, #body-user #app-sidebar input[type="password"]:focus, #body-user #app-sidebar input[type="email"]:focus {
+  border-color: var(--dp-acao); box-shadow: 0 0 0 3px rgba(71, 104, 154, .16); outline: none; }
+
+/* ---------- atividade ---------- */
+#body-user .activity-section h2 { color: var(--dp-tinta); font: 600 16px "Montserrat", sans-serif; }
+#body-user .activity-section h2 span { font: inherit; }
+
+/* ---------- configurações: painéis em cartões sobre a folha ---------- */
+#body-settings #app-content { padding-bottom: 32px; }
+#body-settings #app-content > div[id]:not(#app-navigation-toggle) { display: flow-root; margin: 20px 24px 0; background-color: #FFFFFF;
+  border: 1px solid var(--dp-linha); border-radius: 14px; }
+#body-settings #app-content > div[id]:not(#app-navigation-toggle):empty { display: none; }
+#body-settings #app-content .section { padding: 22px 24px; border-bottom: 0; }
+#body-settings #app-content h2 { color: var(--dp-tinta); font: 600 17px/1.3 "Montserrat", sans-serif; margin-bottom: 14px; }
+#body-settings #app-content h3 { color: var(--dp-tinta); font: 600 14.5px/1.3 "Montserrat", sans-serif; }
+#body-settings #app-content p, #body-settings #app-content em, #body-settings #app-content .settings-hint { color: var(--dp-mudo); }
+#body-settings #app-content a:not(.button) { color: var(--dp-acao); }
+#body-settings #quota { border: 0; border-radius: 10px; background-color: var(--dp-moldura); overflow: hidden; }
+#body-settings #quota div { background-color: rgba(111, 139, 184, .32); border-radius: 0; }
+#body-settings #quotatext { color: var(--dp-tinta); font-weight: 600; }
+#body-settings #app-content button, #body-settings #app-content .button, #body-settings #app-content input[type="submit"], #body-settings #app-content input[type="button"] {
+  background-color: #FFFFFF; border: 1px solid var(--dp-borda-campo); border-radius: 10px; color: var(--dp-tinta); font-weight: 600; transition: background-color .12s, border-color .12s; }
+#body-settings #app-content button:hover, #body-settings #app-content .button:hover, #body-settings #app-content input[type="submit"]:hover, #body-settings #app-content input[type="button"]:hover {
+  background-color: var(--dp-hover); border-color: #B9C1CC; }
+#body-settings #app-content .primary, #body-settings #app-content button.primary, #body-settings #app-content input.primary {
+  background-color: var(--dp-acao); border-color: var(--dp-acao); color: #FFFFFF; }
+#body-settings #app-content input[type="text"], #body-settings #app-content input[type="password"], #body-settings #app-content input[type="email"],
+#body-settings #app-content input[type="url"], #body-settings #app-content input[type="number"], #body-settings #app-content select, #body-settings #app-content textarea {
+  border: 1px solid var(--dp-borda-campo); border-radius: 10px; background-color: #FFFFFF; color: var(--dp-tinta); }
+#body-settings #app-content input:focus, #body-settings #app-content select:focus, #body-settings #app-content textarea:focus {
+  border-color: var(--dp-acao); box-shadow: 0 0 0 3px rgba(71, 104, 154, .16); outline: none; }
+
+/* ---------- diálogos, menus de ação e avisos ---------- */
+.oc-dialog { border-radius: 16px; box-shadow: 0 24px 60px rgba(4, 31, 70, .25); animation: dp-surge .18s var(--dp-curva); }
+.oc-dialog-title { color: var(--dp-tinta); font: 600 18px "Montserrat", sans-serif; }
+.oc-dialog-buttonrow button, .oc-dialog-buttonrow .button { border-radius: 10px; font-weight: 600; }
+.oc-dialog-buttonrow button.primary { background-color: var(--dp-acao); border-color: var(--dp-acao); color: #FFFFFF; }
+#body-user .popovermenu, #body-settings .popovermenu { border-radius: 12px; animation: dp-surge .14s var(--dp-curva); }
+#body-user .popovermenu a, #body-user .popovermenu button, #body-user .popovermenu label { font-family: "Nunito Sans", sans-serif; font-weight: 600; color: var(--dp-texto); }
+#body-user .popovermenu .menuitem { opacity: 1; font-size: 13.5px; border-radius: 8px; transition: background-color .12s; }
+#body-user .popovermenu .menuitem .icon, #body-user .popovermenu .menuitem img.icon { opacity: 1; filter: var(--dp-ico-mudo); }
+#body-user .popovermenu .menuitem:hover, #body-user .popovermenu .menuitem:focus { background-color: var(--dp-hover); color: var(--dp-tinta); }
+#notification-container #notification, #notification-container .row { background-color: var(--dp-navy); color: #FFFFFF; border-radius: 12px; }
+
+/* ---------- página pública de compartilhamento ---------- */
+#body-public #header { background-color: var(--dp-navy); }
+#body-public #owncloud { left: 20px; transform: none; display: flex; align-items: center; padding: 0; opacity: 1; }
+#body-public #header .logo-icon { background-image: url("../img/logo-header.svg") !important; background-size: auto 26px !important; background-position: left center;
+  width: 88px; height: 26px; padding: 0; font-size: 0; color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  #body-user *, #body-settings * { animation: none !important; transition: none !important; }
+}
+
+/* telas médias: tira o nome da conta para a busca caber */
+@media only screen and (max-width: 1100px) {
+  #body-user #expandDisplayName, #body-settings #expandDisplayName,
+  #body-user #header .avatardiv.avatardiv-shown + #expandDisplayName, #body-settings #header .avatardiv.avatardiv-shown + #expandDisplayName { display: none; }
+}
+
+/* ---------- celular: sem logo no topo, busca recolhida, folha sem canto ---------- */
+@media only screen and (max-width: 767px) {
+  #body-user #header, #body-settings #header { background: var(--dp-moldura); }
+  #body-user #owncloud, #body-settings #owncloud { display: none; }
+  #body-user #header .header-appname-container, #body-settings #header .header-appname-container { left: 6px; }
+  #body-user #navigation, #body-settings #navigation { left: 8px; }
+  #body-user #header form.searchbox { position: static; transform: none; width: auto; float: right; margin-right: 4px; }
+  #body-user #header form.searchbox::after { display: none; }
+  #body-user .searchbox input[type="search"] { width: 36px; padding: 0 0 0 34px; background-color: transparent; box-shadow: none; transition: width .2s; }
+  #body-user .searchbox input[type="search"]:focus, #body-user .searchbox input[type="search"]:valid { width: 170px; background-color: #FFFFFF; }
+  #body-user #app-content, #body-settings #app-content, #body-user #controls { border-top-left-radius: 0; box-shadow: inset 0 1px 0 var(--dp-linha); }
+  #body-user #controls .actions.creatable .button.new { padding: 0 10px; }
+  #body-user #controls .button.new .hidden-visually { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  #body-user div.crumb.last a, #body-user div.crumb.last span { font-size: 17px; }
+  #body-settings #app-content > div[id]:not(#app-navigation-toggle) { margin: 12px 12px 0; }
+}
